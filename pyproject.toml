@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gann"
+dynamic = ["version"]
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "pandas_ta",
+    "requests",
+    "rich",
+    "websockets",
+    "yfinance",
+    "python-dotenv"
+]
+
+[tool.setuptools]
+packages = ["gann"]
+
+
+[projects.optional-dependencies]
+# bygg wheel med kommandoen "python -m build"
+# du kan installere "dev"-avhengighetene med "pip install .[dev]"
+dev = ["build"]
+
+[tool.distutils.bdist_wheel]
+# gjør at wheel bygges for hver gang
+universal = true
