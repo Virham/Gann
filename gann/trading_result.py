@@ -27,7 +27,7 @@ class TradingResult:
 			assets, lookup_path, timestamps, history, transaction_history, trade_conditions = self._load_from_file(path, load_assets)
 			print("** Loading time: %.2f" % (time.time() - start))
 
-		self.assets = {asset.name: asset for asset in assets} if load_assets else assets
+		self.assets = {asset.name: asset for asset in assets} if load_assets else {p.split(" ")[0].split("/")[-1]: p for p in assets}
 		self.lookup_path = lookup_path
 		self.timestamps : List[datetime] = timestamps
 		self.history = history
