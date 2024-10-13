@@ -8,6 +8,7 @@ class CashBlock:
     def __init__(self, cash: float, trade_condition: TradeCondition):
         self.trade_condition = trade_condition
         self.cash = cash
+        self.initial_cash = cash
 
         self.positions = []
 
