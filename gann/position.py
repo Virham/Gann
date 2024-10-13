@@ -2,7 +2,7 @@ from .asset import Asset
 
 class Position:
     is_long = None
-    def __init__(self, asset, price, volume, index, lower_target=0, upper_target=0):
+    def __init__(self, asset, price, volume, index, tick, lower_target=0, upper_target=0):
         self.asset : Asset = asset
         self.volume = volume
 
@@ -15,6 +15,9 @@ class Position:
 
         self.sell_price = 0
         self.sell_index = -1
+
+        self.buy_tick = tick
+        self.sell_tick = -1
 
         self.data = {}
 
@@ -45,6 +48,10 @@ class Position:
     @property
     def profit_pct(self) -> float:
         pass
+    
+    @property
+    def side(self):
+        return 1 if self.is_long else -1
 
 
 class Long(Position):

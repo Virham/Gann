@@ -11,14 +11,16 @@ class IndexFund(Strategy):
 
 
 class BuyAndHold(Strategy):
-    def __init__(self, asset : str = ""):
+    def __init__(self, asset : str = "", long=True):
         super().__init__()
         self.asset_to_buy = asset
+        self.long = long
+
 
     def on_asset(self, asset):
         if asset not in self.positions:
             if not self.asset_to_buy or self.asset_to_buy == asset.name:
-                self.buy(asset, long=True, volume=self.buying_power / asset.price)
+                self.buy(asset, long=self.long, volume=self.buying_power / asset.price)
 
 
 class BuyAndSell(Strategy):

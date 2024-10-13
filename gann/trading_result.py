@@ -62,7 +62,8 @@ class TradingResult:
 		trade_conditions = {}
 
 		if "trade_conditions" in data:
-			trade_conditions = data["trade_conditions"]
+			for acc, condition in data["trade_conditions"].items():
+				trade_conditions[acc] = TradeCondition(commission=condition["commission"], leverage=condition["leverage"], round_trip=condition["round_trip"], percentage=condition["percentage"], minimum_commission=condition["minimum_commission"])
 		else:
 			print("!! TradingResult does not include trading conditions.")
 
@@ -83,21 +84,24 @@ class TradingResult:
 	def to_position(self, pos, assets):
 		buy_price = pos[0]
 		buy_index = pos[1]
-		sell_price = pos[2]
-		sell_index = pos[3]
-		volume = pos[4]
-		lower_target = pos[5]
-		upper_target = pos[6]
-		is_long = pos[7]
-		asset = assets[pos[8]]
+		buy_tick = pos[2]
+		sell_price = pos[3]
+		sell_index = pos[4]
+		sell_tick = pos[5]
+		volume = pos[6]
+		lower_target = pos[7]
+		upper_target = pos[8]
+		is_long = pos[9]
+		asset = assets[pos[10]]
 
 		Pos = Long if is_long else Short
-		position = Pos(asset, buy_price, volume, buy_index, lower_target, upper_target)
+		position = Pos(asset, buy_price, volume, buy_index, buy_tick, lower_target, upper_target)
 		position.sell_price = sell_price
 		position.sell_index = sell_index
+		position.sell_tick = sell_tick
 
-		if len(pos) == 10:
-			position.data = pos[9]
+		if len(pos) == 12:
+			position.data = pos[11]
 
 		return position
 
@@ -119,8 +123,10 @@ class TradingResult:
 			data = [
 				pos.buy_price,
 				pos.buy_index,
+				pos.buy_tick,
 				pos.sell_price,
 				pos.sell_index,
+				pos.sell_tick,
 				pos.volume,
 				pos.lower_target,
 				pos.upper_target,
@@ -149,8 +155,8 @@ class TradingResult:
 		trade_conditions = {}
 
 		for account in self.get_accounts():
-			condition = self.trade_conditions[account.name]
-			trade_conditions[account.name] = {"commission": condition.commission, "leverage": condition.leverage}
+			condition = self.trade_conditions[account]
+			trade_conditions[account] = {"commission": condition.commission, "leverage": condition.leverage, "round_trip": condition.round_trip, "percentage": condition.percentage, "minimum_commission": condition.minimum_commission}
 			transaction_history[account] = [self.log_transaction_history(positions, asset_index) for positions in self.transaction_history[account]] # jsonifying every position for every strategy
 
 		return {

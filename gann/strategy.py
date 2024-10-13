@@ -147,7 +147,7 @@ class Strategy:
 
 
         direction = Long if long else Short
-        pos = direction(asset, price, volume, asset.index, lower_target, upper_target)
+        pos = direction(asset, price, volume, asset.index, self.tick, lower_target, upper_target)
 
         return pos
 
@@ -163,13 +163,14 @@ class Strategy:
 
         direction = Long if long else Short
 
-        pos = direction(asset, price, volume, asset.index, lower_target, upper_target)
+        pos = direction(asset, price, volume, asset.index, self.tick, lower_target, upper_target)
         
         return pos
 
     def sell(self, position : Position):
         self.positions[position.asset].remove(position)
         position.sell_index = position.asset.index
+        position.sell_tick = self.tick
         
         if isinstance(position.asset, OrderFlowAsset):
             sell_price = self._sell_orderflow_asset(position)
