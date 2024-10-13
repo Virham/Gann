@@ -134,6 +134,10 @@ class TradingPipeline:
 		handler_class = RealtimeDataHandler if self.realtime else HistoricalDataHandler
 		self.data_handler = handler_class(pipeline=self)
 
+		for account in self.accounts:
+			if account.rest_block is None:
+				account._create_rest()
+
 		for strategy in self.strategies:
 			strategy.data_handler = self.data_handler
 			if strategy.block:
