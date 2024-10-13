@@ -6,67 +6,82 @@ from .position import Short, Long, Position
 from typing import List, Dict, MutableSet
 from .asset import Asset
 import requests
+from .cash_block import CashBlock
+from .trade_condition import TradeCondition
 
 
 class Account:
-	def __init__(self, liquidity : float, leverage : float = 1, commission : float = 0, name : str = None):
+	def __init__(self, liquidity : float, trade_condition: TradeCondition, name : str = None):
+		self.name = f"{self.__class__.__name__}{str(id(self))[-10:]}" if name is None else name
+
 		self.initial_liquidity = liquidity
 		self.liquidity = liquidity
-		self.leverage = leverage
-		self.name = f"{self.__class__.__name__}{str(id(self))[-10:]}" if name is None else name
+
 
 		self.positions : List[Dict[Asset, List[Position]]] = []
 		self.transaction_history : List[List[Position]] = []
 		self.equity_history : List[float] = []
 
-		self.commission : float = commission # percentage
-		self.money_manager = None
+		self.trade_condition = trade_condition
+		self.blocks: List[CashBlock] = []
+
+		self.block_percentages: List[float] = []
+		self.rest_block: CashBlock = None
 
 	def on_tick(self):
 		self.equity_history.append(self.equity)
-		self.money_manager.on_tick()
+
+	def _create_rest(self) -> CashBlock:
+		rest_percentage = 100 - sum(self.block_percentages)
+		self.rest_block = self.allocate(rest_percentage)
+		return self.rest_block
+
+
+	def allocate(self, percentage: float) -> CashBlock:
+		if percentage + sum(self.block_percentages) > 100:
+			raise OverflowError("Allocation surpassing 100%!")
+
+		self.block_percentages.append(percentage)
+		block = CashBlock(self.initial_liquidity * percentage / 100, self.trade_condition)
+		self.blocks.append(block)
+
+		return block
 
 	@property
 	def buying_power(self) -> float:
-		buying_power = self.liquidity * self.leverage
+		buying_power = 0
 
-		for strategy in self.positions:
-			for positions in strategy.values():
-				for position in positions:
-					if isinstance(position, Long):
-						buying_power += (position.buy_price * position.volume) * (self.leverage - 1)
-
-					if isinstance(position, Short):
-						buying_power -= (position.buy_price * position.volume) * (1 + self.leverage)
-
+		for block in self.blocks:
+			buying_power += block.buying_power
+		
 		return buying_power
 
 	@property
 	def equity(self) -> float:
-		equity = self.liquidity
+		equity = 0
 
-		for strategy in self.positions:
-			for positions in strategy.values():
-				for position in positions:
-					equity += position.asset.price * (1 if isinstance(position, Long) else -1) * position.volume
+		for block in self.blocks:
+			equity += block.equity
+			# print(equity)
 
 		return equity
 
 	def buy(self, position : Position):
 		self.liquidity -= position.signed_size()
+		self.liquidity -= self.trade_condition.calculate_commission(position, is_selling=False)
 
 		return True
 
 	def sell(self, position : Position):
-		self.liquidity += (position.sell_price * position.volume) * (1 if isinstance(position, Long) else -1)
-		self.liquidity -= position.size() * self.commission
+		self.liquidity += (position.sell_price * position.volume) * position.side
+		self.liquidity -= self.trade_condition.calculate_commission(position, is_selling=True)
 
 		return True
 
 
 class DemoAccount(Account):
-	def __init__(self, name=None, liquidity=100_000, leverage=1, commission=0):
-		super().__init__(liquidity, leverage, commission, name)
+	def __init__(self, name=None, liquidity=100_000, trade_condition: TradeCondition=TradeCondition()):
+		super().__init__(liquidity, trade_condition, name)
 
 
 class AlpacaPlatform(Account):

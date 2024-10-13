@@ -1,0 +1,53 @@
+from .position import Position
+from typing import List
+from enum import Enum
+from .trade_condition import TradeCondition
+
+
+class CashBlock:
+    def __init__(self, cash: float, trade_condition: TradeCondition):
+        self.trade_condition = trade_condition
+        self.cash = cash
+
+        self.positions = []
+
+    @property
+    def buying_power(self) -> float:
+        buying_power = self.cash * self.trade_condition.leverage
+
+        for position in self.positions:
+            if position.is_long:
+                buying_power += (position.buy_price * position.volume) * (self.trade_condition.leverage - 1)
+
+            else:
+                buying_power -= (position.buy_price * position.volume) * (1 + self.trade_condition.leverage)
+
+        return buying_power
+
+    @property
+    def equity(self) -> float:
+        equity = self.cash
+
+        for position in self.positions:
+            equity += position.asset.price * position.side * position.volume
+
+        return equity
+
+
+    def buy(self, position : Position):
+        self.cash -= position.signed_size()
+        self.cash -= self.trade_condition.calculate_commission(position, is_selling=False)
+        self.positions.append(position)
+
+    def sell(self, position : Position):
+        self.cash += (position.sell_price * position.volume) * position.side
+        self.cash -= self.trade_condition.calculate_commission(position, is_selling=True)
+
+        self.positions.remove(position)
+
+    def get_position_values(self) -> float:
+        value = 0
+        for pos in self.positions:
+            value += pos.signed_size()
+
+        return value

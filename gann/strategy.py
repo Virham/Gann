@@ -2,6 +2,7 @@ from .position import Long, Short, Position
 from .asset import Asset, OrderFlowAsset
 from typing import Any, List, Dict
 from datetime import datetime
+from .cash_block import CashBlock
 from .account import Account
 import random
 import math
@@ -22,7 +23,7 @@ class Strategy:
 
         self.data_handler = None
         self.pipeline = None
-        self.block = None
+        self.block: CashBlock = None
         self.local_liquidity = 0
 
         self.init()
@@ -47,16 +48,6 @@ class Strategy:
     @property
     def equity(self) -> float:
         return self.account.equity
-
-    @property
-    def local_equity(self) -> float:
-        equity = self.local_liquidity + self.initial_liquidity
-
-        for positions in self.positions.values():
-            for position in positions:
-                equity += position.asset.price * (1 if isinstance(position, Long) else -1) * position.volume
-
-        return equity
 
     @property
     def name(self) -> str:
@@ -120,8 +111,6 @@ class Strategy:
         self.account.buy(pos)
         self.block.buy(pos)
 
-        self.local_liquidity -= pos.signed_size()
-
         if lower_target or upper_target:
             self.limited_positions.append(pos)
 
@@ -181,8 +170,6 @@ class Strategy:
 
         self.account.sell(position)
         self.block.sell(position)
-        self.local_liquidity += (position.sell_price * position.volume) * (1 if isinstance(position, Long) else -1)
-        self.local_liquidity -= position.size() * self.account.commission
 
         if len(self.positions[position.asset]) == 0:
             del self.positions[position.asset]
@@ -200,7 +187,7 @@ class Strategy:
         pass
 
     def _on_tick(self):
-        self.history.append(self.local_equity)
+        # self.history.append(self.local_equity)
         self.on_tick()
 
     def on_tick(self) -> None:

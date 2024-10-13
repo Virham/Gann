@@ -4,7 +4,6 @@ from rich.progress import Progress, TimeElapsedColumn
 from .strategy import Strategy, OutOfMoney
 from typing import MutableSet, List, Dict
 from .trading_result import TradingResult
-from .money_manager import MoneyManager
 from .position import Position, Long
 from .account import DemoAccount
 from .account import Account
@@ -135,18 +134,15 @@ class TradingPipeline:
 		handler_class = RealtimeDataHandler if self.realtime else HistoricalDataHandler
 		self.data_handler = handler_class(pipeline=self)
 
-		for account in self.accounts:
-			if account.money_manager is None:
-				account.money_manager = MoneyManager(account)
-			
 		for strategy in self.strategies:
 			strategy.data_handler = self.data_handler
-			if strategy.block is None:
-				strategy.block = strategy.account.money_manager.rest
-				strategy.block.add_strategy(strategy)
+			if strategy.block:
+				continue
 
-		for account in self.accounts:
-			account.money_manager._initialize()
+			if strategy.account.rest_block is None:
+				strategy.account._create_rest()
+
+			strategy.block = strategy.account.rest_block
 		
 		if self.realtime and self.store_trades:
 			self.establish_connection()

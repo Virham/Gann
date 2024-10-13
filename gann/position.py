@@ -39,7 +39,7 @@ class Position:
         return self.buy_price * self.volume
     
     def signed_size(self) -> float:
-        return self.size() * (1 if self.is_long else -1)
+        return self.size() * self.side
 
     @property
     def profit(self) -> float:

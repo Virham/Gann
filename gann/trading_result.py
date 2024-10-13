@@ -38,7 +38,7 @@ class TradingResult:
 		conditions = {}
 
 		for account in accounts:
-			conditions[account.name] = TradeCondition(account=account)
+			conditions[account.name] = account.trade_condition
 
 		return conditions
 

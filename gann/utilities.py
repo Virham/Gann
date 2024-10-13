@@ -96,19 +96,8 @@ def parse_path(path):
 def get_name(path):
     return path.split(" ")[0].split("/")[-1]
 
-def no_requirement(positions : List[Position]):
+def no_requirement(positions : List[Position], block):
     return positions
-
-
-def _calculate_commission(trade : Position, trade_condition: TradeCondition, selling):
-    if selling and not trade_condition.round_trip:
-        return 0
-
-    if not trade_condition.percentage:
-        return max(trade_condition.minimum_commission, trade_condition.commission * trade.volume)
-
-    price = trade.sell_price if selling else trade.buy_price
-    return max(trade_condition.minimum_commission, price * trade.volume * trade_condition.commission)
 
 
 def _sell_trade(trade : Position, trade_condition: TradeCondition):
