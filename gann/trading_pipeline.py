@@ -52,7 +52,7 @@ class TradingPipeline:
 			if not os.path.exists("logs"):
 				os.mkdir("logs")
 
-		name = f"logs/{self.name}%s.json"
+		name = f"logs/{self.name}%s"
 
 		if not os.path.exists(name % ""):
 			return name % ""
@@ -199,7 +199,6 @@ class TradingPipeline:
 		data = self.make_result()
 
 		if self.should_save:
-			with open(self.log_file, "w", encoding="utf-8") as f:
-				json.dump(data.to_log(), f)
+			data.save(self.log_file)
 
 		return data

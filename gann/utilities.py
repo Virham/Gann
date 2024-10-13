@@ -103,11 +103,6 @@ def no_requirement(positions : List[Position], block: CashBlock):
     return positions
 
 
-class PriceObj:
-    def __init__(self):
-        self.price = 0
-
-
 def run_conditions(trading_result : TradingResult, account: str, trade_condition: TradeCondition=None, trade_requirement : Callable=None, liquidity: float = 0):
     print("** Running conditions")
     if trade_requirement is None:
@@ -125,15 +120,6 @@ def run_conditions(trading_result : TradingResult, account: str, trade_condition
     active_trades = []
 
     i = 0
-
-    if not len(trades):
-        return trading_result
-
-    for pos in trades:
-        if not isinstance(pos.asset, str):
-            continue
-
-        pos.asset = PriceObj()
 
     with Progress(*Progress.get_default_columns(), TimeElapsedColumn()) as progress:
         task = progress.add_task("[blue]Running conditions", total=len(trading_result.timestamps))
@@ -162,4 +148,4 @@ def run_conditions(trading_result : TradingResult, account: str, trade_condition
             hist.append(block.equity)
 
     acc = DemoAccount(name=account, liquidity=block.cash, trade_condition=trade_condition)
-    return TradingResult(timestamps=trading_result.timestamps, history={account: hist}, transaction_history={account: [transaction_history]}, assets=trading_result.assets, accounts=[acc], lookup_path=trading_result.lookup_path, load_assets=False)
+    return TradingResult(timestamps=trading_result.timestamps, history={account: hist}, transaction_history={account: [transaction_history]}, assets=trading_result.assets.values(), accounts=[acc], lookup_path=trading_result.lookup_path, load_assets=False)

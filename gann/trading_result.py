@@ -2,7 +2,7 @@ from .trade_condition import TradeCondition
 from .position import Position, Long, Short
 from datetime import datetime
 from typing import Dict, List
-from .asset import Asset
+from .asset import Asset, UnloadedAsset
 import numpy as np
 import base64
 import pickle
@@ -27,12 +27,17 @@ class TradingResult:
 			assets, lookup_path, timestamps, history, transaction_history, trade_conditions = self._load_from_file(path, load_assets)
 			print("** Loading time: %.2f" % (time.time() - start))
 
-		self.assets = {asset.name: asset for asset in assets} if load_assets else {p.split(" ")[0].split("/")[-1]: p for p in assets}
+		self.assets = {asset.name: asset for asset in assets}
+
 		self.lookup_path = lookup_path
 		self.timestamps : List[datetime] = timestamps
 		self.history = history
 		self.transaction_history = transaction_history
 		self.trade_conditions = self._get_trade_conditions(accounts) if accounts else trade_conditions
+
+	def save(self, log_file):
+		with open(f"{log_file}.json", "w", encoding="utf-8") as f:
+			json.dump(self.to_log(), f)
 
 	def _get_trade_conditions(self, accounts):
 		conditions = {}
@@ -49,6 +54,8 @@ class TradingResult:
 		assets = data["assets"]
 		if load_assets:
 			assets = [Asset(p) for p in assets]
+		else:
+			assets = [UnloadedAsset(p) for p in assets]
 
 		lookup_path = data["lookup_path"]
 

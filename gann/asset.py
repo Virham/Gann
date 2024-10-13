@@ -162,3 +162,14 @@ class OrderFlowAsset(TradingObject):
 
     def load(self):
         self.price = self.ask[self.index][0][0]
+
+
+def get_name(path):
+    return path.split(" ")[0].split("/")[-1]
+
+
+class UnloadedAsset:
+    def __init__(self, path):
+        self.path = path
+        self.price = 0
+        self.name = get_name(path)
