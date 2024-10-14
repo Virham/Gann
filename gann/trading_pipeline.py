@@ -7,7 +7,7 @@ from .trading_result import TradingResult
 from .position import Position, Long
 from .account import DemoAccount
 from .account import Account
-from .utilities import HOST
+from .utilities.files import HOST
 import numpy as np
 import datetime
 import requests

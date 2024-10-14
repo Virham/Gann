@@ -1,4 +1,5 @@
 from .trading_object import TradingObject
+from .utilities.parsing import get_name
 from datetime import datetime
 import pandas as pd
 import numpy as np
@@ -162,10 +163,6 @@ class OrderFlowAsset(TradingObject):
 
     def load(self):
         self.price = self.ask[self.index][0][0]
-
-
-def get_name(path):
-    return path.split(" ")[0].split("/")[-1]
 
 
 class UnloadedAsset:

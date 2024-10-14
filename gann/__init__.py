@@ -7,10 +7,12 @@ dotenv.load_dotenv(dotenv_path)
 
 
 from .data_requirement import RealtimeData, HistoricalData, FolderData, TickData, OrderflowData
-from .utilities import add_file_to_cache, date_parser, upload_file, run_conditions
+from .utilities.files import add_file_to_cache, upload_file
+from .utilities.parsing import date_parser
 from .strategies import BuyAndHold, IndexFund, BuyAndSell
 from .asset import Asset, FakeAsset, OrderFlowAsset, UnloadedAsset
 from .account import DemoAccount, AlpacaPlatform
+from .simulations import run_conditions
 from .trading_pipeline import TradingPipeline
 from .position import Long, Short, Position
 from .trade_condition import TradeCondition
