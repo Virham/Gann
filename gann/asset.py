@@ -34,6 +34,10 @@ class Asset(TradingObject):
 
         self.setup()
 
+    @property
+    def timeframe(self):
+        return self.path.split(" ")[1]
+
     def candle_height(self, i):
         return self.data["Close"][i] - self.data["Open"][i]
 

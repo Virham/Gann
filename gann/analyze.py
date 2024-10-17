@@ -6,6 +6,7 @@ from .asset import Asset, FakeAsset
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 from typing import List
+from .utilities import parse_timeframe
 import pandas as pd
 import numpy as np
 import math
@@ -250,7 +251,25 @@ def graph_winrate_rr(data : TradingResult, account : str):
     plt.show()
 
     
+def calculate_time_interval(asset: Asset, remove_threshold=0):
+    timeframe = parse_timeframe(asset.timeframe)
+    diff = [(asset.datetime[i] - asset.datetime[i-1]).total_seconds() / 60 / timeframe for i in range(1, asset.length)]
+
+    if remove_threshold:
+        diff = [d for d in diff if d < remove_threshold]
     
+    return diff
+
+
+def graph_time_interval(asset: Asset, remove_threshold=0):
+    plt.figure(f"Interval: {asset.name}")
+    diff = calculate_time_interval(asset, remove_threshold)
+
+    plt.plot(diff)
+    
+    plt.title(asset.name)
+    plt.legend([f"Interval: {asset.timeframe}"])
+
 
 def graph_MA_hitrate(history, average, new_window=True):
     if new_window:
