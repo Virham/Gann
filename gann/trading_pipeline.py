@@ -54,12 +54,12 @@ class TradingPipeline:
 
 		name = f"logs/{self.name}%s"
 
-		if not os.path.exists(name % ""):
+		if not os.path.exists(name % ".json"):
 			return name % ""
 		
 		i = 1
 		while True:
-			if not os.path.exists(name % i):
+			if not os.path.exists(name % i + ".json"):
 				return name % i
 
 			i += 1

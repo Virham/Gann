@@ -36,8 +36,11 @@ class CashBlock:
 
 
     def buy(self, position : Position):
-        self.cash -= position.signed_size()
-        self.cash -= self.trade_condition.calculate_commission(position, is_selling=False)
+        loss = position.signed_size() + self.trade_condition.calculate_commission(position, is_selling=False)
+        if self.cash - loss < 0:
+            print("Can't!")
+            return
+        self.cash -= loss 
         self.positions.append(position)
 
     def sell(self, position : Position):
