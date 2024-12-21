@@ -197,6 +197,7 @@ class HistoricalData(Historical, DataRequirement):
 		})
 
 		if "html" in response.text:
+			print(response.text)
 			raise DownloadError("Server error")
 
 		obj = json.loads(response.text)

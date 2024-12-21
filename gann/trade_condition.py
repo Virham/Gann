@@ -19,3 +19,6 @@ class TradeCondition:
 
         price = position.sell_price if is_selling else position.buy_price
         return max(self.minimum_commission, price * position.volume * self.commission)
+
+class PlatformConditions:
+    IBKR = TradeCondition(commission=0.0035, round_trip=True, percentage=False, minimum_commission=0.35)
