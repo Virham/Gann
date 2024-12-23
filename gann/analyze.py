@@ -6,7 +6,7 @@ from .asset import Asset, FakeAsset
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 from typing import List
-from .utilities import parse_timeframe
+from .parsing import parse_timeframe
 import pandas as pd
 import numpy as np
 import math

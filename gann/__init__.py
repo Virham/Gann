@@ -7,8 +7,8 @@ dotenv.load_dotenv(dotenv_path)
 
 
 from .data_requirement import RealtimeData, HistoricalData, FolderData, TickData, OrderflowData
-from .utilities.files import add_file_to_cache, upload_file
-from .utilities.parsing import date_parser, get_name
+from .files import add_file_to_cache, upload_file
+from .parsing import date_parser, get_name
 from .strategies import BuyAndHold, IndexFund, BuyAndSell
 from .asset import Asset, FakeAsset, OrderFlowAsset, UnloadedAsset
 from .account import DemoAccount, AlpacaPlatform

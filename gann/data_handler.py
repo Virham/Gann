@@ -4,7 +4,7 @@ from .strategy import Strategy, OutOfMoney
 from .trading_result import TradingResult
 import matplotlib.pyplot as plt
 from datetime import datetime
-from .utilities.files import HOST
+from .files import HOST
 from .asset import Asset
 from typing import List
 from io import StringIO

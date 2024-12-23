@@ -1,5 +1,5 @@
-from .utilities.parsing import date_parser, parse_timeframe, parse_path
-from .utilities.files import HOST
+from .parsing import date_parser, parse_timeframe, parse_path
+from .files import HOST
 from datetime import datetime, timedelta
 from .asset import Asset, OrderFlowAsset
 from io import StringIO

@@ -1,5 +1,5 @@
 from .trading_object import TradingObject
-from .utilities.parsing import get_name
+from .parsing import get_name
 from datetime import datetime
 import pandas as pd
 import numpy as np

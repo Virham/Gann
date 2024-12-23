@@ -102,6 +102,9 @@ class Strategy:
 
         if not pos:
             return pos
+        
+        if self.block.trade_condition.calculate_commission(pos, is_selling=False):
+            pass
 
         if asset not in self.positions:
             self.positions[asset] = []
