@@ -90,21 +90,32 @@ class Strategy:
         return self._has_sided_position(asset, False)
 
     def buy(self, asset : Asset, long : bool, volume=1, cash=0, lower_target=0, upper_target=0, price=0, allow_partial_fill=True) -> bool:
+        if price == 0:
+            price = asset.price
+ 
+        if cash:
+            volume = cash / price
+
         if volume <= 0:
             return False
 
-        if isinstance(asset, OrderFlowAsset):
-            pos = self._buy_orderflow_asset(asset, long, volume, lower_target, upper_target, allow_partial_fill, cash)
-        else:
-            if cash:
-                volume = cash / asset.price
-            pos = self._buy_asset(asset, long, volume, lower_target, upper_target, price, allow_partial_fill)
 
-        if not pos:
-            return pos
-        
-        if self.block.trade_condition.calculate_commission(pos, is_selling=False):
-            pass
+        direction = Long if long else Short
+        pos = direction(asset, price, volume, asset.index, self.tick, lower_target, upper_target)
+    
+        if pos.signed_size() > self.buying_power:
+            return
+
+        commission = self.block.trade_condition.calculate_commission(pos, is_selling=False)
+
+        if pos.signed_size() + commission > self.buying_power:
+            if not allow_partial_fill:
+                return
+            
+            volume -= commission / price
+
+        if not self.block.buy(pos):
+            return
 
         if asset not in self.positions:
             self.positions[asset] = []
@@ -112,85 +123,32 @@ class Strategy:
         self.positions[asset].append(pos)
         self.transaction_history.append(pos)
         self.account.buy(pos)
-        self.block.buy(pos)
 
         if lower_target or upper_target:
             self.limited_positions.append(pos)
 
         return pos
 
-    def _buy_orderflow_asset(self, asset : OrderFlowAsset, long : bool, volume=1, lower_target=1, upper_target=0, allow_partial_fill=True, cash=0) -> Position:
-        if not cash:
-            price, new_volume = asset.get_buy_price(volume)
-        else:
-            price, new_volume = asset.get_buy_price(cash, is_cash=True)
-
-        if not allow_partial_fill:
-            if volume != new_volume:
-                return
-
-        volume = new_volume
-
-        if self.buying_power < price * volume:
-            if not allow_partial_fill:
-                return
-            
-            volume = math.floor(self.buying_power / price)
-
-
-        direction = Long if long else Short
-        pos = direction(asset, price, volume, asset.index, self.tick, lower_target, upper_target)
-
-        return pos
-
-    def _buy_asset(self, asset : Asset, long : bool, volume=1, lower_target=0, upper_target=0, price=0, allow_partial_fill=True) -> Position:
-        if price == 0:
-            price = asset.price
-
-        if self.buying_power < volume * price:
-            if not allow_partial_fill:
-                return
-
-            volume = math.floor(self.buying_power / price)
-
-        direction = Long if long else Short
-
-        pos = direction(asset, price, volume, asset.index, self.tick, lower_target, upper_target)
-        
-        return pos
-
     def sell(self, position : Position):
         self.positions[position.asset].remove(position)
+
         position.sell_index = position.asset.index
         position.sell_tick = self.tick
-        
-        if isinstance(position.asset, OrderFlowAsset):
-            sell_price = self._sell_orderflow_asset(position)
-        else:
-            sell_price = self._sell_asset(position)
-
-        position.sell_price = sell_price
+        position.sell_price = position.asset.price
 
         self.account.sell(position)
         self.block.sell(position)
 
         if len(self.positions[position.asset]) == 0:
             del self.positions[position.asset]
-        
+
         if position.lower_target or position.upper_target:
             self.limited_positions.remove(position)
-
-    def _sell_asset(self, position : Position):
-        return position.asset.price
-
-    def _sell_orderflow_asset(self, position : Position):
-        return position.asset.get_sell_price(position.volume)[0]
 
     def on_asset(self, asset : Asset) -> None:
         pass
 
     def _on_tick(self):
-        # self.history.append(self.local_equity)
         self.on_tick()
 
     def on_tick(self) -> None:
@@ -216,7 +174,7 @@ class Strategy:
             for position in self.positions[asset].copy():
                 self.sell(position=position)
 
-    def sell_all_asset(self, asset):
+    def sell_asset(self, asset):
         if asset not in self.positions:
             return
 

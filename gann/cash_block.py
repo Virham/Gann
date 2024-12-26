@@ -1,5 +1,6 @@
 from .position import Position
 from typing import List
+from .asset import Asset
 from enum import Enum
 from .trade_condition import TradeCondition
 
@@ -34,14 +35,22 @@ class CashBlock:
 
         return equity
 
-
     def buy(self, position : Position):
-        loss = position.signed_size() + self.trade_condition.calculate_commission(position, is_selling=False)
-        if self.cash - loss < 0:
-            print("Can't!")
-            return
-        self.cash -= loss 
+        size = position.signed_size()
+        commission = self.trade_condition.calculate_commission(position, is_selling=False)
+        total_loss = size + commission
+
+        if self.buying_power < size:
+            return False
+
+        if self.buying_power < total_loss:
+            position.volume -= commission / position.buy_price
+
+        self.cash -= total_loss
         self.positions.append(position)
+
+        return True
+
 
     def sell(self, position : Position):
         self.cash += (position.sell_price * position.volume) * position.side

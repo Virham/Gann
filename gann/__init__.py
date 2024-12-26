@@ -15,7 +15,7 @@ from .account import DemoAccount, AlpacaPlatform
 from .simulations import run_conditions
 from .trading_pipeline import TradingPipeline
 from .position import Long, Short, Position
-from .trade_condition import TradeCondition,PlatformConditions
+from .trade_condition import TradeCondition,PlatformConditions, Commission, CommissionType
 from .trading_result import TradingResult
 from .strategy import Strategy
 from .indicators import *

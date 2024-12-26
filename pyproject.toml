@@ -8,12 +8,13 @@ dynamic = ["version"]
 requires-python = ">=3.11"
 dependencies = [
     "matplotlib",
-    "numpy",
+    "numpy==1.26.4",
     "pandas",
     "pandas_ta",
     "requests",
     "rich",
     "websockets",
+    "alpaca-py",
     "yfinance",
     "python-dotenv"
 ]

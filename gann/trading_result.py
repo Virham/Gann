@@ -1,4 +1,4 @@
-from .trade_condition import TradeCondition
+from .trade_condition import TradeCondition, Commission, CommissionType
 from .position import Position, Long, Short
 from datetime import datetime
 from typing import Dict, List
@@ -70,7 +70,12 @@ class TradingResult:
 
 		if "trade_conditions" in data:
 			for acc, condition in data["trade_conditions"].items():
-				trade_conditions[acc] = TradeCondition(commission=condition["commission"], leverage=condition["leverage"], round_trip=condition["round_trip"], percentage=condition["percentage"], minimum_commission=condition["minimum_commission"])
+				trade_conditions[acc] = TradeCondition(
+					commission=Commission(condition["commission"], CommissionType[condition["commission_type"]]),
+					min_commission=Commission(condition["min_commission"], CommissionType[condition["min_commission_type"]]),
+					max_commission=Commission(condition["max_commission"], CommissionType[condition["max_commission_type"]]),
+					leverage=condition["leverage"],
+					round_trip=condition["round_trip"])
 		else:
 			print("!! TradingResult does not include trading conditions.")
 
@@ -163,7 +168,17 @@ class TradingResult:
 
 		for account in self.get_accounts():
 			condition = self.trade_conditions[account]
-			trade_conditions[account] = {"commission": condition.commission, "leverage": condition.leverage, "round_trip": condition.round_trip, "percentage": condition.percentage, "minimum_commission": condition.minimum_commission}
+			trade_conditions[account] = {
+				"commission": condition.commission.commission,
+				"commission_type": condition.commission.commission_type,
+				"min_commission": condition.minimum_commission.commission,
+				"min_commission_type": condition.minimum_commission.commission_type,
+				"max_commission": condition.maximum_commission.commission,
+				"max_commission_type": condition.maximum_commission.commission_type,
+				"leverage": condition.leverage,
+				"round_trip": condition.round_trip,
+			}
+
 			transaction_history[account] = [self.log_transaction_history(positions, asset_index) for positions in self.transaction_history[account]] # jsonifying every position for every strategy
 
 		return {
