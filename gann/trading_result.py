@@ -170,11 +170,11 @@ class TradingResult:
 			condition = self.trade_conditions[account]
 			trade_conditions[account] = {
 				"commission": condition.commission.commission,
-				"commission_type": condition.commission.commission_type,
+				"commission_type": condition.commission.commission_type.name,
 				"min_commission": condition.minimum_commission.commission,
-				"min_commission_type": condition.minimum_commission.commission_type,
+				"min_commission_type": condition.minimum_commission.commission_type.name,
 				"max_commission": condition.maximum_commission.commission,
-				"max_commission_type": condition.maximum_commission.commission_type,
+				"max_commission_type": condition.maximum_commission.commission_type.name,
 				"leverage": condition.leverage,
 				"round_trip": condition.round_trip,
 			}
