@@ -89,10 +89,12 @@ def print_info(data : TradingResult):
         # sortino_ratio = calculate_sortino_ratio(trans_hist, risk_free_rate)
         # print("Sortino: ", sortino_ratio)
 
-        volatility = calculate_volatility(hist)
+        volatility = calculate_volatility([h / hist[0] for h in hist])
+
         print("Volatility: ", volatility)
-        print("Sharpe ratio: %s" % calculate_sharpe_ratio(volatility / hist[0], (yearly_percentage / 100), 0.05))
-        
+        sharpe = (yearly_percentage ** (1 / 365.25) / volatility) # i don't know if this is correct or not
+        print("Sharpe ratio: %s" % sharpe) # calculate_sharpe_ratio(volatility / hist[0], (yearly_percentage / 100), 0.05))
+
 def calculate_sharpe_ratio(volatility, annualized_return, risk_free_rate):
     return (annualized_return - risk_free_rate) / volatility
 
@@ -123,9 +125,9 @@ def calculate_sortino_ratio(transaction_history, risk_free_rate):
     return sortino_ratio
 
 def calculate_volatility(equity):
-    
     volatility = np.std(equity)
     return volatility
+
 def print_longest_drawdown(data, drawdown):
     ticks, start_date, end_date = calculate_longest_drawdown(data, drawdown)
     seconds = (end_date - start_date).total_seconds() if (end_date and start_date) else 0
