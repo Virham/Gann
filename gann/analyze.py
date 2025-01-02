@@ -528,6 +528,33 @@ def graph_transactions_individually(data : TradingResult, trader : str, indicato
         graph_transactions(history=grouped[i])
 
 
+def is_time_interval(asset: Asset, index: int, offset: int, interval: float):
+    """
+    offset: positive for future skip and negative for current skip
+    interval: in seconds
+    """
+    return abs((asset.datetime[index] - asset.datetime[index + offset]).total_seconds()) >= interval
+
+
+def get_next_time_interval(asset: Asset, start: int, offset: int, interval: float):
+    for i in range(start, asset.length - offset):
+        if is_time_interval(asset, i, offset, interval):
+            return i
+
+
+def get_properties(assets: list[Asset], asset_handler: callable, columns: list[str]):
+    data = {}
+
+    for asset in assets:
+        data[asset] = {}
+        for c in columns:
+            data[asset][c] = []
+
+        asset_handler(asset, data[asset])
+
+    return data
+
+
 def graph_interval_returns(data : TradingResult, trader : str, interval, low, include_line=False):
     hist = data.history[trader]
     timestamps = data.timestamps

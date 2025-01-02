@@ -174,3 +174,6 @@ class UnloadedAsset:
         self.path = path
         self.price = 0
         self.name = get_name(path)
+    
+    def load(self) -> Asset:
+        return Asset(self.path)
