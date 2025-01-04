@@ -6,7 +6,7 @@ dotenv_path = os.path.join(package_dir, '.env')
 dotenv.load_dotenv(dotenv_path)
 
 
-from .data_requirement import RealtimeData, HistoricalData, FolderData, TickData, OrderflowData
+from .data_requirement import RealtimeData, HistoricalData, FolderData, TickData, OrderflowData, add_to_req_cache
 from .files import add_file_to_cache, upload_file
 from .parsing import date_parser, get_name
 from .strategies import BuyAndHold, IndexFund, BuyAndSell
@@ -18,5 +18,6 @@ from .position import Long, Short, Position
 from .trade_condition import TradeCondition,PlatformConditions, Commission, CommissionType
 from .trading_result import TradingResult
 from .strategy import Strategy
+from .load_pickle import load_pickle_assets
 from .indicators import *
 from .analyze import *

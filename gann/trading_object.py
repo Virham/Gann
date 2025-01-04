@@ -1,12 +1,13 @@
 from datetime import datetime
 import pandas as pd
+from .parsing import get_name
 import numpy as np
 
 
 
 class TradingObject:
     def __init__(self, path="", data=None, name=None):
-        self.name = name if name else self._get_name(path)
+        self.name = name if name else get_name(path)
         self.data = data if data is not None else pd.read_csv(path, parse_dates=["Datetime"])
         self.path = path
         self.index = 0

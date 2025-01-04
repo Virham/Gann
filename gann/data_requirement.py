@@ -338,3 +338,8 @@ class OrderflowData(FolderData):
 		super().__init__(folder)
 		self.asset_type = OrderFlowAsset
  
+ 
+def add_to_req_cache(assets: list[Asset]):
+	for asset in assets:
+		path = asset.path.removesuffix(".csv").split("/")[-1]
+		DataRequirement.assets[path] = asset

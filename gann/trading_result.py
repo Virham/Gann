@@ -3,6 +3,7 @@ from .position import Position, Long, Short
 from datetime import datetime
 from typing import Dict, List
 from .asset import Asset, UnloadedAsset
+from .parsing import get_name
 import numpy as np
 import base64
 import pickle
@@ -53,7 +54,10 @@ class TradingResult:
 
 		assets = data["assets"]
 		if load_assets:
-			assets = [Asset(p) for p in assets]
+			if load_assets == True:
+				assets = [Asset(p) for p in assets]
+			else:
+				assets = [Asset(p) if get_name(p) in load_assets else UnloadedAsset(p) for p in assets]
 		else:
 			assets = [UnloadedAsset(p) for p in assets]
 

@@ -393,7 +393,7 @@ def graph_indicators(asset : Asset, indicators : List[Indicator] =[], use_dates=
     plt.xticks(rotation=20)
 
 
-def graph_transactions(data : TradingResult, account : str=None, history=None, include_lines=False):
+def graph_transactions(data : TradingResult=None, account : str=None, history=None, include_lines=False, use_dates=False):
     prev_index = -1
     history = data.get_transaction_history(account) if history is None else history
     for transaction in history:
@@ -404,8 +404,12 @@ def graph_transactions(data : TradingResult, account : str=None, history=None, i
             buy_size = 5
         prev_index = transaction.sell_index
 
-        start_x = transaction.buy_index # asset.datetime[transaction.buy_index]
-        end_x = transaction.sell_index # asset.datetime[transaction.sell_index]
+        start_x = transaction.buy_index
+        end_x = transaction.sell_index
+
+        if use_dates:
+            start_x = transaction.asset.datetime[start_x] # asset.datetime[transaction.buy_index]
+            end_x = transaction.asset.datetime[end_x] # asset.datetime[transaction.sell_index]
 
         plt.plot([start_x], [transaction.buy_price], marker="o", color=buy_color,markersize=buy_size, alpha=0.8)
         plt.plot([end_x], [transaction.sell_price], marker="o", color=sell_color, markersize=7, alpha=0.8)
@@ -517,15 +521,17 @@ def grouped_transactions(history):
     return list(result.values())
 
 
-def graph_transactions_individually(data : TradingResult, trader : str, indicators=[], amount=-1):
+def graph_transactions_individually(data : TradingResult, trader : str, indicators=[], amount=-1, use_dates=True, assets=None):
     history = data.get_transaction_history(trader)
     amount = len(history) if amount == -1 else amount
 
     grouped = grouped_transactions(history)
+    if assets:
+        grouped = [g for g in grouped if g[0].asset.name in assets]
 
     for i in range(min(len(grouped), amount)):
-        graph_indicators(grouped[i][0].asset, indicators, use_dates=True)
-        graph_transactions(history=grouped[i])
+        graph_indicators(grouped[i][0].asset, indicators, use_dates=use_dates)
+        graph_transactions(history=grouped[i], use_dates=use_dates)
 
 
 def is_time_interval(asset: Asset, index: int, offset: int, interval: float):

@@ -26,9 +26,9 @@ class Commission:
 
 class TradeCondition:
     def __init__(self, commission: Commission=None, min_commission: Commission=None, max_commission: Commission=None, leverage=1, round_trip=False):
-        self.commission = commission
-        self.minimum_commission = min_commission
-        self.maximum_commission = max_commission
+        self.commission = commission if commission else Commission()
+        self.minimum_commission = min_commission if commission else Commission()
+        self.maximum_commission = max_commission if commission else Commission()
 
         self.round_trip = round_trip
         self.leverage = leverage
