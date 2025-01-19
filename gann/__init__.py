@@ -7,7 +7,7 @@ dotenv.load_dotenv(dotenv_path)
 
 
 from .data_requirement import RealtimeData, HistoricalData, FolderData, TickData, OrderflowData, add_to_req_cache
-from .files import add_file_to_cache, upload_file
+from .files import add_file_to_cache, upload_file, yfinance_download
 from .parsing import date_parser, get_name
 from .strategies import BuyAndHold, IndexFund, BuyAndSell
 from .asset import Asset, FakeAsset, OrderFlowAsset, UnloadedAsset

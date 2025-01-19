@@ -1,4 +1,5 @@
 from gann.asset import Asset
+import yfinance as yf
 import pandas as pd
 import requests
 import os
@@ -20,6 +21,22 @@ def add_file_to_cache(path, timeframe):
     if os.path.exists(p):
         return
     asset.save()
+    return asset
+
+
+def yfinance_download(ticker, timeframe="1d", period="max"):
+    data = yf.download(ticker, interval=timeframe, period=period)
+    data.reset_index(inplace=True)
+
+    if "Date" in data:
+        data.rename(columns={"Date": "Datetime"}, inplace=True)
+    
+    path = f"{trading_cache}/{ticker}.csv"
+    data.to_csv(path, index=False)
+    asset = add_file_to_cache(path, timeframe)
+    os.remove(path)
+
+    return asset
 
 
 def upload_file(path, symbol, timeframe):
